@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Underwater - กราฟของความสัมพันธ์เชิงเส้น (20 ข้อ)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-blue: #0088cc;
+            --deep-ocean: #003366;
+            --cyan-accent: #00e5ff;
+            --gold-accent: #ffd700;
+            --coral-pink: #ff6b81;
+            --light-bg: #e0f7fa;
+            --card-shadow: 0 12px 32px rgba(0, 51, 102, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Kanit', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background-color: #0b2545;
+            background-image: url('underwater_bg.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        .game-viewport {
+            width: 100vw;
+            height: 56.25vw;
+            max-height: 100vh;
+            max-width: 177.78vh;
+            position: relative;
+            background: linear-gradient(180deg, 
+                rgba(58, 155, 220, 0.4) 0%, 
+                rgba(23, 84, 139, 0.5) 45%, 
+                rgba(13, 47, 82, 0.6) 85%, 
+                rgba(7, 25, 45, 0.7) 100%
+            );
+            box-shadow: 0 0 50px rgba(0,0,0,0.8);
+            overflow: hidden;
+            border-radius: 12px;
+            backdrop-filter: blur(3px);
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2.5%;
+            z-index: 10;
+        }
+
+        .screen.active {
+            display: flex;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .ocean-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .sun-rays {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60%;
+            background: radial-gradient(ellipse at 50% -20%, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0) 70%);
+        }
+
+        .bubble {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            bottom: -50px;
+            animation: floatUp 8s infinite linear;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0.7; }
+            50% { opacity: 0.9; }
+            100% { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+        }
+
+        .brand-header {
+            text-align: center;
+            z-index: 5;
+            margin-top: 10px;
+        }
+
+        .title-main {
+            font-family: 'Fredoka', 'Kanit', sans-serif;
+            font-size: clamp(2.2rem, 5.5vw, 4.2rem);
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-shadow: 
+                0 0 10px #00e5ff,
+                0 0 20px #0088cc,
+                3px 3px 0px #002244,
+                -3px -3px 0px #002244,
+                3px -3px 0px #002244,
+                -3px 3px 0px #002244;
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .subtitle-pill {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 6px 28px;
+            background: rgba(0, 100, 160, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 30px;
+            font-size: clamp(0.9rem, 1.8vw, 1.3rem);
+            color: #e0f7fa;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+
+        .btn-play {
+            position: relative;
+            padding: 16px 54px;
+            font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+            font-weight: 700;
+            color: #ffffff;
+            background: linear-gradient(180deg, #4d82f3 0%, #1245b9 100%);
+            border: 4px solid #fff5c0;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 
+                0 8px 0 #08256d,
+                0 15px 25px rgba(0,0,0,0.4),
+                inset 0 4px 6px rgba(255,255,255,0.4);
+            transition: all 0.15s ease;
+            text-shadow: 1px 2px 4px rgba(0,0,0,0.6);
+            z-index: 5;
+            outline: none;
+        }
+
+        .btn-play:hover {
+            transform: translateY(-3px);
+            background: linear-gradient(180deg, #6092ff 0%, #1a51cd 100%);
+            box-shadow: 
+                0 11px 0 #08256d,
+                0 20px 30px rgba(0,0,0,0.5),
+                inset 0 4px 6px rgba(255,255,255,0.5);
+        }
+
+        .btn-play:active {
+            transform: translateY(5px);
+            box-shadow: 
+                0 3px 0 #08256d,
+                0 5px 10px rgba(0,0,0,0.4),
+                inset 0 2px 4px rgba(255,255,255,0.3);
+        }
+
+        .char-select-container {
+            width: 90%;
+            height: 72%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-around;
+            z-index: 5;
+            box-shadow: var(--card-shadow);
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .char-card {
+            background: rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .char-card:hover {
+            transform: translateY(-8px) scale(1.05);
+            background: rgba(255, 255, 255, 0.35);
+            border-color: #ffd700;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+        }
+
+        .char-card.selected {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.4) 0%, rgba(255, 107, 129, 0.4) 100%);
+            border: 4px solid #ffd700;
+            box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+            transform: scale(1.08);
+        }
+
+        .char-card.selected::after {
+            content: '\f00c';
+            font-family: 'Font Awesome 6 Free';
+            font-weight: 900;
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ffd700;
+            color: #003366;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .char-img-selected {
+            width: 2.2rem;
+            height: 2.2rem;
+            object-fit: contain;
+            border-radius: 50%;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .char-img-card {
+            width: 100%;
+            height: 80px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 8px rgba(0,0,0,0.3));
+            border-radius: 10px;
+        }
+
+        .char-name {
+            margin-top: 8px;
+            font-size: clamp(0.9rem, 1.2vw, 1.1rem);
+            font-weight: 600;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .game-header-bar {
+            width: 98%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 35, 70, 0.7);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 18px;
+            padding: 8px 20px;
+            z-index: 5;
+            backdrop-filter: blur(8px);
+        }
+
+        .stat-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: clamp(0.9rem, 1.4vw, 1.2rem);
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .game-body {
+            width: 98%;
+            height: 84%;
+            display: flex;
+            gap: 15px;
+            z-index: 5;
+            margin-top: 10px;
+        }
+
+        .control-panel {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--card-shadow);
+        }
+
+        .equation-box {
+            background: linear-gradient(135deg, #004e92 0%, #000428 100%);
+            border: 3px solid #00e5ff;
+            border-radius: 16px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: inset 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .equation-title {
+            font-size: 0.95rem;
+            color: #a0e0ff;
+            margin-bottom: 5px;
+        }
+
+        .equation-display {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+            font-weight: 700;
+            color: #ffd700;
+            letter-spacing: 1px;
+        }
+
+        .instruction-box {
+            background: rgba(0, 0, 0, 0.25);
+            border-left: 4px solid #ff6b81;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: clamp(0.85rem, 1.1vw, 1rem);
+            line-height: 1.4;
+            color: #f0f8ff;
+        }
+
+        .table-helper {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(0, 30, 60, 0.6);
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: 0.9rem;
+        }
+
+        .table-helper th, .table-helper td {
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px;
+            text-align: center;
+        }
+
+        .table-helper th {
+            background: rgba(0, 136, 204, 0.5);
+            color: #ffd700;
+        }
+
+        .points-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .point-tag {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .canvas-container {
+            flex: 1.5;
+            background: #000000; 
+            border: 4px solid #0088cc;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: var(--card-shadow), inset 0 0 20px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        #graphCanvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(2, 12, 27, 0.82);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-card {
+            background: linear-gradient(180deg, #164e63 0%, #0e2a47 100%);
+            border: 4px solid #00e5ff;
+            border-radius: 28px;
+            padding: 30px 40px;
+            text-align: center;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .modal-desc {
+            font-size: 1.1rem;
+            color: #d1d5db;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .btn-clear { background: #ef4444; }
+        .btn-clear:hover { background: #dc2626; }
+
+        .btn-submit { background: #10b981; }
+        .btn-submit:hover { background: #059669; }
+
+        .btn-submit:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .toast {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.85);
+            color: #ffd700;
+            padding: 10px 24px;
+            border-radius: 30px;
+            border: 2px solid #ffd700;
+            font-weight: 600;
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-viewport">
+        <div class="ocean-bg" id="oceanBg">
+            <div class="sun-rays"></div>
+        </div>
+
+        <div class="toast" id="toast">ข้อความแจ้งเตือน</div>
+
+        <!-- SCREEN 1: START MAIN MENU -->
+        <div class="screen active" id="screen1">
+            <div class="brand-header">
+                <h1 class="title-main">MATH UNDERWATER</h1>
+                <div class="subtitle-pill">กราฟของความสัมพันธ์เชิงเส้น</div>
+            </div>
+
+            <button class="btn-play" id="btnStartGame" onclick="goToScreen(2)">
+                <i class="fa-solid fa-play mr-2"></i> เข้าสู่เกม
+            </button>
+        </div>
+
+        <!-- SCREEN 2: CHARACTER SELECTION -->
+        <div class="screen" id="screen2">
+            <div class="brand-header" style="margin-top: 0;">
+                <h1 class="title-main" style="font-size: clamp(1.8rem, 3.5vw, 2.8rem);">MATH UNDERWATER</h1>
+                <div class="subtitle-pill" style="margin-top: 4px;">เลือกตัวละครดำน้ำของคุณ</div>
+            </div>
+
+            <div class="char-select-container">
+                <div class="char-grid" id="charGrid"></div>
+
+                <button class="btn-play" id="btnConfirmChar" style="padding: 12px 42px; font-size: 1.4rem;" onclick="startGameplay()">
+                    เริ่มต้นเล่นเกม <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 3: GAMEPLAY COORDINATE GRAPH -->
+        <div class="screen" id="screen3">
+            <div class="game-header-bar">
+                <div class="stat-badge">
+                    <span id="playerAvatarContainer"></span>
+                    <span id="playerNameDisplay" style="color: #ffd700;">เต่าน้อย</span>
+                </div>
+                <div class="stat-badge">
+                    <i class="fa-solid fa-layer-group" style="color: #00e5ff;"></i>
+                    <span>ด่านที่: <span id="levelDisplay" style="color:#00e5ff;">1/20</span></span>
+                </div>
+                <div class="stat-badge">
+                    <i class="fa-solid fa-star" style="color: #ffd700;"></i>
+                    <span>คะแนน: <span id="scoreDisplay" style="color:#ffd700;">0</span></span>
+                </div>
+                <button class="btn-action" style="background: rgba(255,255,255,0.2); width: auto; padding: 6px 14px;" onclick="goToScreen(2)">
+                    <i class="fa-solid fa-rotate-left"></i> เปลี่ยนตัวละคร
+                </button>
+            </div>
+
+            <div class="game-body">
+                <div class="control-panel">
+                    <div class="equation-box">
+                        <div class="equation-title">ภารกิจ: พล็อต กราฟเส้นตรง จากสมการ</div>
+                        <div class="equation-display" id="equationText">y = 2x + 1</div>
+                    </div>
+
+                    <div class="instruction-box">
+                        <i class="fa-solid fa-lightbulb" style="color: #ffd700; margin-right: 5px;"></i>
+                        <strong>วิธีเล่น:</strong> เลือกจุดบนกราฟ <strong>2 จุด</strong> ที่สอดคล้องกับสมการเพื่อลากเส้นตรง
+                    </div>
+
+                    <div>
+                        <div style="font-size: 0.85rem; color: #a0e0ff; margin-bottom: 4px; font-weight: 600;">
+                            <i class="fa-solid fa-calculator"></i> ตารางช่วยคำนวณหาจุด (x, y):
+                        </div>
+                        <table class="table-helper">
+                            <thead>
+                                <tr>
+                                    <th>x</th>
+                                    <th>-2</th>
+                                    <th>0</th>
+                                    <th>2</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr id="tableRowY">
+                                    <td style="color:#ffd700; font-weight:bold;">y</td>
+                                    <td>?</td>
+                                    <td>?</td>
+                                    <td>?</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="points-list">
+                        <div style="font-size: 0.85rem; color: #a0e0ff; font-weight:600;">จุดที่คุณเลือก:</div>
+                        <div class="point-tag">
+                            <span>จุดที่ 1:</span>
+                            <span id="point1Display" style="color: #ffd700;">ยังไม่ได้เลือก</span>
+                        </div>
+                        <div class="point-tag">
+                            <span>จุดที่ 2:</span>
+                            <span id="point2Display" style="color: #ffd700;">ยังไม่ได้เลือก</span>
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <button class="btn-action btn-clear" onclick="clearPoints()">
+                            <i class="fa-solid fa-trash-can"></i> ล้างจุด
+                        </button>
+                        <button class="btn-action btn-submit" id="btnCheckAnswer" onclick="checkAnswer()" disabled>
+                            <i class="fa-solid fa-circle-check"></i> ตรวจคำตอบ
+                        </button>
+                    </div>
+                </div>
+
+                <div class="canvas-container">
+                    <canvas id="graphCanvas"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="resultModal">
+            <div class="modal-card">
+                <div class="modal-icon" id="modalIcon">🎉</div>
+                <div class="modal-title" id="modalTitle" style="color: #ffd700;">ถูกต้องยอดเยี่ยม!</div>
+                <div class="modal-desc" id="modalDesc">คุณพล็อตจุดและสร้างกราฟเส้นตรงตรงตามสมการได้อย่างถูกต้อง</div>
+                <button class="btn-play" id="modalBtn" style="padding: 10px 36px; font-size: 1.2rem; width: 100%;" onclick="nextLevel()">
+                    ด่านต่อไป <i class="fa-solid fa-forward ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ========================================== */
+        /* GAME DATA & CHARACTERS      */
+        /* ========================================== */
+        const CHARACTERS = [
+            { id: 'turtle', name: 'เต่าน้อย', imagePath: 'turtle.png', altText: '🐢' },
+            { id: 'secret', name: 'secret', imagePath: 'secret.jpg', altText: '🪼' },
+            { id: 'angy', name: 'แองกรี้', imagePath: 'angy.jpg', altText: '😡' },
+            { id: 'beaut', name: 'บิวตี้ฟิช', imagePath: 'beaut.jpg', altText: '✨' },
+            { id: 'char_card', name: 'กระเบนน้อย', imagePath: 'char card.jpg', altText: '🃏' },
+            { id: 'girl', name: 'นักดำน้ำ', imagePath: 'girl.jpg', altText: '👧' },
+            { id: 'octoput', name: 'หมึกยักษ์', imagePath: 'octoput.jpg', altText: '🐙' },
+            { id: 'sail', name: 'เรือใบ', imagePath: 'sail.jpg', altText: '⛵' }
+        ];
+
+        /* --- ✅ เพิ่มจำนวนข้อคำถามเป็น 20 ข้อ --- */
+        const LEVELS = [
+            // ชุดที่ 1: พื้นฐาน y = x + c และ y = mx
+            { level: 1, m: 1, c: 0, equationStr: 'y = x' },
+            { level: 2, m: 1, c: 3, equationStr: 'y = x + 3' },
+            { level: 3, m: 1, c: -2, equationStr: 'y = x - 2' },
+            { level: 4, m: 2, c: 0, equationStr: 'y = 2x' },
+            { level: 5, m: 3, c: 0, equationStr: 'y = 3x' },
+            
+            // ชุดที่ 2: ความชันเป็นบวก y = mx + c
+            { level: 6, m: 2, c: 1, equationStr: 'y = 2x + 1' },
+            { level: 7, m: 2, c: -4, equationStr: 'y = 2x - 4' },
+            { level: 8, m: 3, c: 2, equationStr: 'y = 3x + 2' },
+            { level: 9, m: 4, c: -5, equationStr: 'y = 4x - 5' },
+            
+            // ชุดที่ 3: ความชันเป็นลบ y = -mx + c
+            { level: 10, m: -1, c: 0, equationStr: 'y = -x' },
+            { level: 11, m: -1, c: 4, equationStr: 'y = -x + 4' },
+            { level: 12, m: -1, c: -3, equationStr: 'y = -x - 3' },
+            { level: 13, m: -2, c: 0, equationStr: 'y = -2x' },
+            { level: 14, m: -2, c: 5, equationStr: 'y = -2x + 5' },
+            { level: 15, m: -3, c: -1, equationStr: 'y = -3x - 1' },
+            
+            // ชุดที่ 4: ท้าทาย ความชันเป็นเศษส่วน y = (a/b)x + c
+            { level: 16, m: 0.5, c: 0, equationStr: 'y = 0.5x' }, // y = (1/2)x
+            { level: 17, m: 0.5, c: 2, equationStr: 'y = 0.5x + 2' },
+            { level: 18, m: -0.5, c: 0, equationStr: 'y = -0.5x' }, // y = -(1/2)x
+            { level: 19, m: -0.5, c: -1, equationStr: 'y = -0.5x - 1' },
+            { level: 20, m: 1.5, c: 0, equationStr: 'y = 1.5x' }  // y = (3/2)x
+        ];
+
+        let selectedCharacter = CHARACTERS[0];
+        let currentLevelIdx = 0;
+        let score = 0;
+        let userPoints = [];
+
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const GRID_RANGE = 10;
+
+        window.addEventListener('load', () => {
+            initBubbles();
+            renderCharacterGrid();
+            resizeCanvas();
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                drawGraph();
+            });
+        });
+
+        function goToScreen(screenNum) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen${screenNum}`).classList.add('active');
+            playAudioSynth(440, 'sine', 0.1);
+
+            if (screenNum === 3) {
+                setTimeout(() => {
+                    resizeCanvas();
+                    drawGraph();
+                }, 50);
+            }
+        }
+
+        function initBubbles() {
+            const container = document.getElementById('oceanBg');
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 25 + 10;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.animationDuration = `${Math.random() * 6 + 5}s`;
+                bubble.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(bubble);
+            }
+        }
+
+        function renderCharacterGrid() {
+            const grid = document.getElementById('charGrid');
+            grid.innerHTML = '';
+
+            CHARACTERS.forEach((char) => {
+                const card = document.createElement('div');
+                card.className = `char-card ${char.id === selectedCharacter.id ? 'selected' : ''}`;
+                card.onclick = () => selectCharacter(char, card);
+
+                card.innerHTML = `
+                    <img src="${char.imagePath}" alt="${char.altText}" class="char-img-card">
+                    <div class="char-name">${char.name}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function selectCharacter(char, cardEl) {
+            selectedCharacter = char;
+            document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+            cardEl.classList.add('selected');
+            playAudioSynth(523.25, 'sine', 0.12);
+        }
+
+        function startGameplay() {
+            const avatarContainer = document.getElementById('playerAvatarContainer');
+            avatarContainer.innerHTML = `<img src="${selectedCharacter.imagePath}" alt="${selectedCharacter.altText}" class="char-img-selected">`;
+            
+            document.getElementById('playerNameDisplay').textContent = selectedCharacter.name;
+            currentLevelIdx = 0;
+            score = 0;
+            loadLevel(currentLevelIdx);
+            goToScreen(3);
+        }
+
+        function loadLevel(idx) {
+            const currentLevel = LEVELS[idx];
+            /* --- ✅ อัปเดตตัวเลขจำนวนข้อ --- */
+            document.getElementById('levelDisplay').textContent = `${idx + 1}/${LEVELS.length}`;
+            document.getElementById('scoreDisplay').textContent = score;
+            document.getElementById('equationText').textContent = currentLevel.equationStr;
+
+            const rowY = document.getElementById('tableRowY');
+            const xVals = [-2, 0, 2];
+            const yVals = xVals.map(x => currentLevel.m * x + currentLevel.c);
+            
+            rowY.innerHTML = `<td style="color:#ffd700; font-weight:bold;">y</td>` + 
+                yVals.map(y => `<td>${y}</td>`).join('');
+
+            clearPoints();
+        }
+
+        function clearPoints() {
+            userPoints = [];
+            updatePointsUI();
+            drawGraph();
+            playAudioSynth(280, 'triangle', 0.1);
+        }
+
+        function updatePointsUI() {
+            const p1 = userPoints[0];
+            const p2 = userPoints[1];
+
+            document.getElementById('point1Display').textContent = p1 ? `(${p1.x}, ${p1.y})` : 'ยังไม่ได้เลือก';
+            document.getElementById('point2Display').textContent = p2 ? `(${p2.x}, ${p2.y})` : 'ยังไม่ได้เลือก';
+
+            document.getElementById('btnCheckAnswer').disabled = userPoints.length < 2;
+        }
+
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        function toCanvasCoords(x, y) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const originX = width / 2;
+            const originY = height / 2;
+            const stepX = width / (GRID_RANGE * 2);
+            const stepY = height / (GRID_RANGE * 2);
+
+            return {
+                cx: originX + x * stepX,
+                cy: originY - y * stepY
+            };
+        }
+
+        function toMathCoords(cx, cy) {
+            const width = canvas.width;
+            const height = canvas.height;
+            const originX = width / 2;
+            const originY = height / 2;
+            const stepX = width / (GRID_RANGE * 2);
+            const stepY = height / (GRID_RANGE * 2);
+
+            const rawX = (cx - originX) / stepX;
+            const rawY = (originY - cy) / stepY;
+
+            return {
+                x: Math.round(rawX),
+                y: Math.round(rawY)
+            };
+        }
+
+        function drawLaserArrowHead(ctx, fromX, fromY, toX, toY, headLength, color) {
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 15;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 0;
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLength * Math.cos(angle - Math.PI / 6), 
+                       toY - headLength * Math.sin(angle - Math.PI / 6));
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headLength * Math.cos(angle + Math.PI / 6), 
+                       toY - headLength * Math.sin(angle + Math.PI / 6));
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.shadowColor = 'transparent';
+        }
+
+        function drawGraph() {
+            if (!canvas.width || !canvas.height) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const width = canvas.width;
+            const height = canvas.height;
+            const originX = width / 2;
+            const originY = height / 2;
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)'; 
+            ctx.lineWidth = 1;
+
+            for (let i = -GRID_RANGE; i <= GRID_RANGE; i++) {
+                const { cx } = toCanvasCoords(i, 0);
+                ctx.beginPath();
+                ctx.moveTo(cx, 0);
+                ctx.lineTo(cx, height);
+                ctx.stroke();
+
+                const { cy } = toCanvasCoords(0, i);
+                ctx.beginPath();
+                ctx.moveTo(0, cy);
+                ctx.lineTo(width, cy);
+                ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#00e5ff'; 
+            ctx.lineWidth = 3;
+
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(width, originY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(originX, 0);
+            ctx.lineTo(originX, height);
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff'; 
+            ctx.font = 'bold 12px Kanit';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            for (let i = -GRID_RANGE; i <= GRID_RANGE; i += 2) {
+                if (i !== 0) {
+                    const pos = toCanvasCoords(i, i);
+                    ctx.fillText(i.toString(), pos.cx, originY + 16);
+                    ctx.fillText(i.toString(), originX - 16, pos.cy);
+                }
+            }
+            ctx.fillText('0', originX - 12, originY + 14);
+
+            if (userPoints.length === 2) {
+                const p1_raw = toCanvasCoords(userPoints[0].x, userPoints[0].y);
+                const p2_raw = toCanvasCoords(userPoints[1].x, userPoints[1].y);
+
+                const p1 = { cx: p1_raw.cx, cy: p1_raw.cy };
+                const p2 = { cx: p2_raw.cx, cy: p2_raw.cy };
+
+                const dx = p2.cx - p1.cx;
+                const dy = p2.cy - p1.cy;
+
+                ctx.strokeStyle = '#ff6b81'; 
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(p1.cx - dx * 20, p1.cy - dy * 20);
+                ctx.lineTo(p1.cx + dx * 20, p1.cy + dy * 20);
+                ctx.stroke();
+
+                const laserColor = '#00e5ff'; 
+                const headLength = 20; 
+                
+                drawLaserArrowHead(ctx, p1.cx, p1.cy, p2.cx, p2.cy, headLength, laserColor);
+            }
+
+            userPoints.forEach((pt) => {
+                const { cx, cy } = toCanvasCoords(pt.x, pt.y);
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.4)';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                ctx.fillStyle = '#f59e0b';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#ffffff'; 
+                ctx.fillRect(cx - 24, cy - 32, 48, 20);
+                ctx.fillStyle = '#0f172a'; 
+                ctx.font = 'bold 11px Kanit';
+                ctx.fillText(`(${pt.x},${pt.y})`, cx, cy - 22);
+            });
+        }
+
+        canvas.addEventListener('click', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            const mathPt = toMathCoords(clickX, clickY);
+
+            if (Math.abs(mathPt.x) > GRID_RANGE || Math.abs(mathPt.y) > GRID_RANGE) return;
+
+            if (userPoints.length < 2) {
+                if (userPoints.length === 1 && userPoints[0].x === mathPt.x && userPoints[0].y === mathPt.y) {
+                    showToast('โปรดเลือกจุดที่แตกต่างกัน');
+                    return;
+                }
+                userPoints.push(mathPt);
+                playAudioSynth(600 + userPoints.length * 200, 'sine', 0.15);
+                updatePointsUI();
+                drawGraph();
+            } else {
+                showToast('คุณเลือกครบ 2 จุดแล้ว! กดล้างจุดเพื่อเลือกใหม่');
+            }
+        });
+
+        function checkAnswer() {
+            if (userPoints.length < 2) return;
+
+            const curLevel = LEVELS[currentLevelIdx];
+            const p1 = userPoints[0];
+            const p2 = userPoints[1];
+
+            // ตรวจสอบความถูกต้องโดยใช้ค่าสัมบูรณ์เผื่อทศนิยม
+            const p1Correct = Math.abs(p1.y - (curLevel.m * p1.x + curLevel.c)) < 0.01;
+            const p2Correct = Math.abs(p2.y - (curLevel.m * p2.x + curLevel.c)) < 0.01;
+
+            const modal = document.getElementById('resultModal');
+            const icon = document.getElementById('modalIcon');
+            const title = document.getElementById('modalTitle');
+            const desc = document.getElementById('modalDesc');
+            const btn = document.getElementById('modalBtn');
+
+            if (p1Correct && p2Correct) {
+                score += 100;
+                document.getElementById('scoreDisplay').textContent = score;
+
+                icon.textContent = '🌟';
+                title.textContent = 'ถูกต้องยอดเยี่ยม!';
+                title.style.color = '#ffd700';
+                desc.textContent = `เก่งมาก! กราฟผ่านจุด (${p1.x}, ${p1.y}) และ (${p2.x}, ${p2.y}) สอดคล้องกับสมการ ${curLevel.equationStr}`;
+                
+                // ตรวจสอบว่าเป็นข้อสุดท้ายหรือเปล่า
+                if (currentLevelIdx === LEVELS.length - 1) {
+                    btn.innerHTML = 'จบเกม/เล่นใหม่อีกครั้ง <i class="fa-solid fa-rotate-right ml-2"></i>';
+                } else {
+                    btn.innerHTML = 'ด่านต่อไป <i class="fa-solid fa-forward ml-2"></i>';
+                }
+                
+                playSuccessSound();
+            } else {
+                icon.textContent = '❌';
+                title.textContent = 'ยังไม่ถูกต้อง';
+                title.style.color = '#ff6b81';
+                desc.textContent = `ลองใหม่อีกครั้ง! จุดที่คุณเลือกยังไม่สอดคล้องกับสมการ ${curLevel.equationStr}`;
+                btn.innerHTML = 'ลองใหม่อีกครั้ง <i class="fa-solid fa-arrow-rotate-left ml-2"></i>';
+                
+                playErrorSound();
+            }
+
+            modal.classList.add('active');
+        }
+
+        function nextLevel() {
+            const modal = document.getElementById('resultModal');
+            const title = document.getElementById('modalTitle');
+            modal.classList.remove('active');
+            
+            // ถ้าตอบผิด ให้ล้างจุดแล้วลองใหม่ในด่านเดิม
+            if (title.textContent === 'ยังไม่ถูกต้อง') {
+                clearPoints();
+                return;
+            }
+
+            // ถ้าตอบถูกและไม่ใช่ข้อสุดท้าย
+            if (currentLevelIdx < LEVELS.length - 1) {
+                currentLevelIdx++;
+                loadLevel(currentLevelIdx);
+            } else {
+                // จบเกม กลับหน้าแรก
+                goToScreen(1);
+            }
+        }
+
+        function playAudioSynth(freq, type = 'sine', duration = 0.1) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.1, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSuccessSound() {
+            playAudioSynth(523.25, 'triangle', 0.15);
+            setTimeout(() => playAudioSynth(659.25, 'triangle', 0.15), 120);
+            setTimeout(() => playAudioSynth(783.99, 'triangle', 0.3), 240);
+        }
+
+        function playErrorSound() {
+            playAudioSynth(300, 'sawtooth', 0.2);
+            setTimeout(() => playAudioSynth(220, 'sawtooth', 0.3), 150);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+    </script>
+</body>
+</html>
